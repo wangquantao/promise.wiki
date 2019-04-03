@@ -16,9 +16,23 @@
     
    ###  2、处理获取到的Id信息，这里只是简单的打印
      new getUserId()
-            .then(function (id) {
-                console.info(id);
-            });
+         .then(function (id) {
+           console.info(id);
+         });
+   ###   3、定义我们自己的promise方法
+     function promiseOne(fn) {
+      var callbacks = [];  //callbacks为数组，因为可能同时有很多个回调
+      this.then = function (onFulfilled) {
+        callbacks.push(onFulfilled);
+        return this;
+      };
+      function resolve(value) {
+        callbacks.forEach(function (callback) {
+            callback(value);
+        });
+      }
+      fn(resolve);
+    }
     
     
  
