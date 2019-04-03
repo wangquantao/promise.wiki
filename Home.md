@@ -57,6 +57,36 @@ resolve在所有的then方法执行完成之后执行，这里用到了setTimeou
       fn(resolve);
      }
     
+     
+
+   注意：上面的方法依然存在问题：如果Promise异步操作已经成功，这时，在异步操作成功之前注册的回调都会执行，但是在Promise异步操作成功这之后调用的then注册的回调就再也不会执行了；解决方案：加入状态，es6中有三种状态pending，fulfilled，rejected
+ 
+   ### 改造后的方法如下：
+     function promise(fn) {
+       var state = 'pending',
+       value = null,
+       callbacks = [];
+
+       this.then = function (onFulfilled) {
+         if (state === 'pending') {
+            callbacks.push(onFulfilled);
+            return this;
+         }
+         onFulfilled(value);
+         return this;
+      };
+
+      function resolve(newValue) {
+        value = newValue;
+        state = 'fulfilled';
+        setTimeout(function () {
+            callbacks.forEach(function (callback) {
+                callback(value);
+            });
+        }, 0);
+      }
+       fn(resolve);
+      }
     
  
 
