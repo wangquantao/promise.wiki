@@ -20,11 +20,11 @@
            console.info(id);
          });
    ###   3、定义我们自己的promise方法
-     function promiseOne(fn) {
+     function promise(fn) {
       var callbacks = [];  //callbacks为数组，因为可能同时有很多个回调
       this.then = function (onFulfilled) {
         callbacks.push(onFulfilled);
-        return this;
+        return this;//可以让then方法链式调用
       };
       function resolve(value) {
         callbacks.forEach(function (callback) {
@@ -33,6 +33,29 @@
       }
       fn(resolve);
     }
+   
+  **  注意：上面的方法大致原理为，用户调用getUserId返回的promise方法中的then方法，此方法的目的只为了将异步回调函数放入一个回调数组中
+
+供resolve方法消费，但是这里会有一个问题，用户在callbacks数组塞值之前有可能resolve方法就已经执行完了，所以就需要一种解决方案让
+
+resolve在所有的then方法执行完成之后执行，这里用到了setTimeout(fn,0)方法，可以将resolve方法放到执行队列的最后，不懂的可以自行度娘。
+
+### 改造后的方法如下：
+     function promiseTwo(fn) {
+      var callbacks = [];
+      this.then = function (onFulfilled) {
+        callbacks.push(onFulfilled);
+        return this;//可以让then方法链式调用
+      };
+      function resolve(value) {
+        setTimeout(function () {
+            callbacks.forEach(function (callback) {
+                callback(value);
+            });
+        }, 0)
+      }
+      fn(resolve);
+     }
     
     
  
